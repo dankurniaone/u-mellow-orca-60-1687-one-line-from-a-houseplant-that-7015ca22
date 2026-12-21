@@ -1,34 +1,33 @@
 import os
 
-
 LINE = (
-    "You told the sitter I was 'basically a cactus.' I'm a fern. "
-    "Two dry holidays later, only one of us is still pretending."
+    "Eleven leaves left. I am not spending one of them looking alive "
+    "for your guests on Saturday; let them meet the real you."
 )
 
 
-ENTRY_NAME = "entry.txt"
-
-
-def candidate_paths():
+def main():
+    targets = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if env_dir:
-        yield os.path.join(env_dir, ENTRY_NAME)
-    yield os.path.join("/output", ENTRY_NAME)
-    yield os.path.join(".", "output", ENTRY_NAME)
+        targets.append(os.path.join(env_dir, "entry.txt"))
+    targets.append("/output/entry.txt")
+    targets.append(os.path.join("output", "entry.txt"))
 
-
-def write_entry():
-    for path in candidate_paths():
+    written = 0
+    for path in targets:
         try:
-            folder = os.path.dirname(path)
-            if folder:
-                os.makedirs(folder, exist_ok=True)
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(LINE + "\n")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(LINE + "\n")
+            written += 1
         except OSError:
             continue
+    if written == 0:
+        raise SystemExit("could not write entry.txt anywhere")
+    print(LINE)
+    print(len(LINE), "characters")
 
 
 if __name__ == "__main__":
-    write_entry()
+    main()
